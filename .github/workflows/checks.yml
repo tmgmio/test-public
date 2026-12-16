@@ -1,0 +1,27 @@
+name: Checks
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      bot_branch:
+        type: string
+jobs:
+  tests:
+    name: Tests
+    if: ${{ !inputs.bot_branch }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test demo.mjs
+  bot:
+    if: ${{ inputs.bot_branch }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: ${{ inputs.bot_branch }}
+    steps:
+      - run: gh api -X PUT repos/$GITHUB_REPOSITORY/contents/bot.txt -f message=Bot -f branch="$BRANCH" -f content=Ym90
+      - run: gh workflow run checks.yml -R $GITHUB_REPOSITORY --ref "$BRANCH"
