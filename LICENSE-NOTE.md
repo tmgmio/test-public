@@ -1,1 +1,1 @@
-The demo has no license: it is a training text.
+The demo has no license.
